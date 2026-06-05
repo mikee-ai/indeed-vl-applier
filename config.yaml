@@ -1,0 +1,30 @@
+# Indeed vision applier (qwen3-vl computer-use). See README.md.
+model: qwen3-vl:30b-a3b-instruct
+ollama_url: http://localhost:11434
+
+viewport: [1280, 1600]      # browser viewport; clicks scale to this from 0-1000 model coords
+image_max_width: 1080       # downscale the screenshot sent to the model (speed). coords are
+                            # normalized so this never affects click accuracy. 0 = no downscale.
+
+dry_run: false              # LIVE auto-submit (your choice). Pass --dry to override for testing.
+max_steps: 28               # vision steps per application before giving up
+action_settle_ms: 900       # pause after each action so the page can react
+nav_timeout_ms: 45000
+
+one_per_company: true        # never apply to the same company twice (quality + anti-spam)
+pacing_seconds: [4, 12]      # jitter between applications (max-throughput, light human jitter)
+empty_queue_sleep: 300       # sleep when no matching jobs remain, then re-check (scraper feeds more)
+captcha_backoff_minutes: [5, 15, 30, 30]  # escalating cool-down after consecutive blocks
+
+# Light fingerprint hardening (Indeed runs bot detection).
+user_agent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+chromium_executable: ~/.cache/ms-playwright/chromium-1223/chrome-linux/chrome
+
+paths:
+  jobs_db:       ~/jobspy-hunter/jobs.db        # shared queue (status/applied_at columns reused)
+  profile_yaml:  ~/jobapplier/profile.yaml      # applicant data (reused, not duplicated)
+  filter_config: ~/jobapplier/config.yaml       # relevance keyword lists (reused, stays in sync)
+  resume_pdf:    ~/jobapplier/profile/resume.pdf
+  cookies_json:  ~/indeed-vl/cookies.json       # YOU drop Indeed cookies here (see README)
+  user_data_dir: ~/indeed-vl/profile            # persistent browser profile (session survives restarts)
+  data_dir:      ~/indeed-vl/data               # logs, per-step screenshots, application records

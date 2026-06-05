@@ -1,0 +1,15 @@
+[Unit]
+Description=Indeed vision applier (qwen3-vl computer-use), 24/7
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/indeed-vl
+ExecStart=%h/indeed-vl/run.sh
+Restart=always
+RestartSec=20
+# keep going across logout (also run once: loginctl enable-linger $USER)
+
+[Install]
+WantedBy=default.target
